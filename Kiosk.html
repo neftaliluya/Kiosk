@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tagaytay City Kiosk - Idle Screen</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Kiosk Idle Container -->
+    <div class="idle-container">
+        
+        <!-- 1. Header Area -->
+        <header class="kiosk-header">
+            <img src="tagaytay-seal.jpg" alt="Tagaytay City Seal" class="gov-seal">
+            <div class="header-text">
+                <h1>REPUBLIC OF THE PHILIPPINES</h1>
+                <h2>CITY OF TAGAYTAY</h2>
+            </div>
+        </header>
+
+        <!-- 2. Main Announcement / Media Box -->
+        <main class="announcement-space">
+            <!-- This area will house your image slideshow / carousel -->
+            <div class="carousel-slide">
+                <img src="announcement1.jpg" alt="City Hall Announcement" class="slide-img">
+                <div class="slide-caption">
+                    <h3>Business Permit Renewal Extension until Next Month</h3>
+                </div>
+            </div>
+        </main>
+
+        <!-- 3. Massive Bottom Tap Target -->
+        <footer class="action-trigger" onclick="navigateToDashboard()">
+            <div class="pulse-button">
+                <span class="icon">👆</span>
+                <span class="text-en">TOUCH HERE TO START</span>
+                <span class="text-tl">PINDUTIN DITO PARA MAGSIMULA</span>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        function navigateToDashboard() {
+            // Logic to transition to your main application dashboard
+            window.location.href = "dashboard.html";
+        }
+    </script>
+</body>
+</html>

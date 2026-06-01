@@ -1,0 +1,144 @@
+/* Reset & Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #F8F9FA; /* Off-white background */
+}
+
+/* Main Container optimized for Large Kiosk Screens */
+.idle-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+/* 1. Header Styling */
+.kiosk-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    height: 15vh; /* Takes 15% of vertical space */
+    background-color: #FFFFFF;
+    border-bottom: 4px solid #002B49; /* Deep Government Blue Accent */
+    padding: 20px;
+}
+
+.gov-seal {
+    height: 80px;
+    width: auto;
+}
+
+.header-text h1 {
+    font-size: 1.8rem;
+    color: #333333;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.header-text h2 {
+    font-size: 1.4rem;
+    color: #555555;
+    font-weight: 600;
+}
+
+/* 2. Announcement Carousel Section */
+.announcement-space {
+    height: 60vh; /* Takes 60% of vertical space */
+    width: 100%;
+    background-color: #E9ECEF;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.slide-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.slide-caption {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    color: #FFFFFF;
+    padding: 25px;
+    text-align: center;
+}
+
+.slide-caption h3 {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+/* 3. Massive Bottom Interaction Target */
+.action-trigger {
+    height: 25vh; /* Takes remaining 25% of vertical space */
+    width: 100%;
+    background-color: #002B49; /* Deep Blue background */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.action-trigger:active {
+    background-color: #00406C; /* Subtle feedback when tapped */
+}
+
+/* Pulsing Start Button Group */
+.pulse-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: pulseGlow 2s infinite ease-in-out;
+}
+
+.pulse-button .icon {
+    font-size: 3.5rem;
+    margin-bottom: 5px;
+}
+
+.pulse-button .text-en {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: #FFFFFF;
+    letter-spacing: 1px;
+}
+
+.pulse-button .text-tl {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #FFC72C; /* High contrast amber/gold for Tagalog text */
+    margin-top: 5px;
+}
+
+/* Attention-grabbing animation for the standby user */
+@keyframes pulseGlow {
+    0% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+    50% {
+        transform: scale(1.04);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+}

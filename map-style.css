@@ -1,0 +1,246 @@
+/* Core Configurations */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #F8F9FA;
+}
+
+.map-screen-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+/* 1. Header Layout */
+.map-header {
+    height: 8vh;
+    background-color: #FFFFFF;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+    border-bottom: 2px solid #E5E5E5;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.min-seal {
+    height: 40px;
+    width: auto;
+}
+
+.header-left h2 {
+    color: #002B49; /* Deep Government Blue */
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+/* 2. Workspace Layout Split */
+.map-workspace {
+    display: flex;
+    height: 92vh; /* Fills remaining viewport */
+    width: 100%;
+}
+
+/* Left Sidebar Panel (1/3 Proportional Area) */
+.map-sidebar {
+    width: 30%;
+    background-color: #FFFFFF;
+    border-right: 2px solid #E5E5E5;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-shadow: 4px 0 10px rgba(0,0,0,0.02);
+}
+
+.back-home-btn {
+    width: 100%;
+    background-color: #F1F3F5;
+    border: 2px solid #CED4DA;
+    color: #212529;
+    padding: 20px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.back-home-btn:active {
+    background-color: #E2E6EA;
+}
+
+.divider {
+    border: 0;
+    border-top: 1px solid #E5E5E5;
+}
+
+.office-title {
+    font-size: 2.2rem;
+    color: #002B49;
+    font-weight: 800;
+    margin-top: 5px;
+}
+
+.floor-badge {
+    display: inline-block;
+    background-color: #E6F0FA;
+    color: #004B87;
+    padding: 6px 14px;
+    font-weight: 700;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-size: 1.1rem;
+}
+
+.office-meta {
+    font-size: 1.1rem;
+    color: #495057;
+    line-height: 1.6;
+}
+
+.requirements-box {
+    background-color: #FFF9DB; /* Soft Alert Yellow for Important Info Visibility */
+    border-left: 6px solid #F59F00;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.requirements-box h3 {
+    color: #F59F00;
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+}
+
+.requirements-box ul {
+    padding-left: 20px;
+    font-size: 1.1rem;
+    color: #495057;
+    line-height: 1.6;
+}
+
+/* 3. Right Map Panel (2/3 Proportional Area) */
+.map-viewport {
+    width: 70%;
+    height: 100%;
+    position: relative;
+    background-color: #DEE2E6; /* Ground color backing map container */
+    padding: 20px;
+}
+
+/* Floor Level Selection Overlays */
+.floor-selector {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    z-index: 10;
+    display: flex;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 10px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.floor-btn {
+    padding: 12px 24px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border: 1px solid #CED4DA;
+    background: #FFFFFF;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.floor-btn.active {
+    background-color: #002B49;
+    color: #FFFFFF;
+    border-color: #002B49;
+}
+
+/* Map Graphics Canvas Core Wrapper */
+.map-canvas-container {
+    width: 100%;
+    height: 100%;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    overflow: hidden;
+    position: relative;
+}
+
+/* Inside this block you will render your structural layout assets */
+.mock-map-graphic {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background-image: radial-gradient(#E5E5E5 2px, transparent 2px);
+    background-size: 30px 30px; /* Grid background look */
+}
+
+/* Positional Navigation Map Pins */
+.node {
+    position: absolute;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-weight: 800;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.pin-kiosk {
+    background-color: #FFFFFF;
+    color: #000000;
+    border: 3px solid #E03131;
+    left: 25%;
+    bottom: 25%;
+}
+
+.pin-destination {
+    background-color: #002B49;
+    color: #FFFFFF;
+    left: 65%;
+    top: 30%;
+}
+
+/* SVG Line Draw Overlay Path Mapping Animation (Objective 54) */
+.path-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Allows user actions to pass through canvas layers */
+}
+
+.animated-route-line {
+    stroke: #E03131; /* Vibrant Directional Path Color */
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 15;
+    animation: routeMarch 1s linear infinite;
+}
+
+/* Marching Ants Animation Path Route Effect */
+@keyframes routeMarch {
+    to {
+        stroke-dashoffset: -30;
+    }
+}

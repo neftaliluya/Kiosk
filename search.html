@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tagaytay Kiosk - Search</title>
+    <link rel="stylesheet" href="search-style.css">
+</head>
+<body>
+    <div class="search-container">
+        <div class="search-header">
+            <button class="back-btn" onclick="window.location.href='dashboard.html'">✕ Close</button>
+            <input type="text" id="kiosk-input" placeholder="Type office name here..." readonly>
+        </div>
+
+        <div class="suggestions-box" id="suggestions">
+            <div class="suggestion-item" onclick="selectOffice('Office of the Mayor')">Office of the Mayor</div>
+            <div class="suggestion-item" onclick="selectOffice('Assessor\'s Office')">City Assessor's Office</div>
+            <div class="suggestion-item" onclick="selectOffice('Business Permits Office')">Business Permits and Licensing</div>
+        </div>
+
+        <div class="keyboard-grid">
+            <button class="key" onclick="pressKey('Q')">Q</button>
+            <button class="key" onclick="pressKey('W')">W</button>
+            <button class="key" onclick="pressKey('E')">E</button>
+            <button class="key" onclick="pressKey('R')">R</button>
+            <button class="key" onclick="pressKey('T')">T</button>
+            <button class="key" onclick="pressKey('Y')">Y</button>
+            <button class="key" onclick="pressKey('U')">U</button>
+            <button class="key" onclick="pressKey('I')">I</button>
+            <button class="key" onclick="pressKey('O')">O</button>
+            <button class="key" onclick="pressKey('P')">P</button>
+            <button class="key spacebar" onclick="pressKey(' ')">SPACE</button>
+            <button class="key action-key" onclick="clearInput()">CLEAR</button>
+        </div>
+    </div>
+
+    <script>
+        let inputEl = document.getElementById('kiosk-input');
+        function pressKey(char) { inputEl.value += char; /* Add filter logic here */ }
+        function clearInput() { inputEl.value = ''; }
+        function selectOffice(name) {
+            // Pass selection to the map window
+            window.location.href = `map.html?office=${encodeURIComponent(name)}`;
+        }
+    </script>
+</body>
+</html>

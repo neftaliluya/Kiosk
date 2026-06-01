@@ -1,0 +1,68 @@
+/* On-Screen Keyboard Stylings */
+.keyboard-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 12px;
+    padding: 20px;
+    background-color: #E9ECEF;
+    border-radius: 16px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.key {
+    background: #FFFFFF;
+    border: 2px solid #DEE2E6;
+    border-radius: 8px;
+    padding: 20px 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #CED4DA;
+}
+
+.key:active {
+    transform: translateY(4px);
+    box-shadow: none;
+}
+
+.spacebar { grid-column: span 6; }
+.action-key { background-color: #F8D7DA; color: #721C24; }
+
+/* Sliding Details Card Styling */
+.details-modal {
+    position: fixed;
+    bottom: -100%; /* Hidden off-screen initially */
+    left: 0;
+    width: 100%;
+    height: 85vh;
+    background-color: #FFFFFF;
+    border-top-left-radius: 32px;
+    border-top-right-radius: 32px;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.15);
+    transition: bottom 0.4s cubic-bezier(0.16, 1, 0.3, 1); /* Ultra-smooth snap slide animation */
+    z-index: 100;
+    padding: 40px;
+}
+
+.details-modal.active {
+    bottom: 0; /* Slide straight up into position */
+}
+
+.modal-layout-split {
+    display: flex;
+    gap: 40px;
+    margin-top: 30px;
+    height: 90%;
+}
+
+.info-text-side { width: 55%; overflow-y: auto; }
+.info-image-side { width: 45%; }
+
+.office-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 4px solid #E5E5E5;
+}

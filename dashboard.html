@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tagaytay City Kiosk - Main Dashboard</title>
+    <link rel="stylesheet" href="dashboard-style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <!-- 1. Top Navigation Bar -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <img src="tagaytay-seal.jpg" alt="Tagaytay Seal" class="dashboard-seal">
+                <h2>Tagaytay City Hall <span class="sub-title">| Interactive Directory</span></h2>
+            </div>
+            <div class="header-right">
+                <button class="lang-toggle">English / Tagalog</button>
+                <div id="kiosk-clock" class="clock">12:00 PM</div>
+            </div>
+        </header>
+
+        <!-- 2. Main Global Search Bar Zone -->
+        <section class="search-section">
+            <div class="search-box-wrapper" onclick="openSearchModal()">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="Search offices, departments, or services... (e.g., Mayor's Office, Business Permit)" disabled>
+            </div>
+        </section>
+
+        <!-- 3. Primary Feature Navigation Grid -->
+        <main class="navigation-grid">
+            
+            <!-- Button A: Interactive 2D Map -->
+            <div class="grid-card card-blue" onclick="navigateTo('map.html')">
+                <div class="card-icon">🗺️</div>
+                <div class="card-text">
+                    <h3>Interactive Map</h3>
+                    <p>View 2D floor plans and animated directional paths.</p>
+                </div>
+            </div>
+
+            <!-- Button B: Directory of Services -->
+            <div class="grid-card card-green" onclick="navigateTo('services.html')">
+                <div class="card-icon">📋</div>
+                <div class="card-text">
+                    <h3>Services & Requirements</h3>
+                    <p>Check guidelines, forms, and prerequisites before lining up.</p>
+                </div>
+            </div>
+
+            <!-- Button C: Local Tourism & Info -->
+            <div class="grid-card card-teal" onclick="navigateTo('about.html')">
+                <div class="card-icon">ℹ️</div>
+                <div class="card-text">
+                    <h3>About Tagaytay</h3>
+                    <p>Explore city background information and tourist assistance guides.</p>
+                </div>
+            </div>
+
+            <!-- Button D: Safety System / Reset -->
+            <div class="grid-card card-gray" onclick="navigateTo('index.html')">
+                <div class="card-icon">🏠</div>
+                <div class="card-text">
+                    <h3>Go to Idle Screen</h3>
+                    <p>Return to the main standby screen[cite: 1].</p>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        // Simple navigation helper
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+
+        function openSearchModal() {
+            // Trigger your digital full-screen keyboard layout here
+            window.location.href = "search.html";
+        }
+
+        // Live Clock Implementation
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('kiosk-clock').innerText = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>

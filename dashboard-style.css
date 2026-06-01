@@ -1,0 +1,181 @@
+/* Core Configurations */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #F8F9FA; /* Cloud Dancer / Clean Off-White */
+}
+
+.dashboard-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+/* 1. Header Layout */
+.dashboard-header {
+    height: 12vh;
+    background-color: #FFFFFF;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 40px;
+    border-bottom: 2px solid #E5E5E5;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.dashboard-seal {
+    height: 55px;
+    width: auto;
+}
+
+.header-left h2 {
+    color: #002B49; /* Deep Government Blue Accent */
+    font-size: 1.6rem;
+    font-weight: 800;
+}
+
+.sub-title {
+    color: #6C757D;
+    font-weight: 400;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.lang-toggle {
+    background-color: #F1F3F5;
+    border: 2px solid #CED4DA;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 8px;
+    color: #495057;
+}
+
+.clock {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #212529;
+}
+
+/* 2. Global Search Section */
+.search-section {
+    height: 15vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 40px;
+}
+
+.search-box-wrapper {
+    width: 100%;
+    max-width: 1200px;
+    background-color: #FFFFFF;
+    border: 3px solid #002B49;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    padding: 20px 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.search-icon {
+    font-size: 2rem;
+    margin-right: 20px;
+}
+
+.search-box-wrapper input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 1.5rem;
+    color: #212529;
+    cursor: pointer;
+}
+
+.search-box-wrapper input::placeholder {
+    color: #ADB5BD;
+}
+
+/* 3. Action Grid Layout */
+.navigation-grid {
+    height: 73vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Split into 2 columns */
+    grid-template-rows: 1fr 1fr;    /* Split into 2 rows */
+    gap: 30px;
+    padding: 0 40px 40px 40px;
+}
+
+/* Modular Navigation Card Styles */
+.grid-card {
+    background-color: #FFFFFF;
+    border-radius: 20px;
+    border: 2px solid #E5E5E5;
+    display: flex;
+    align-items: center;
+    padding: 40px;
+    gap: 30px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.03);
+}
+
+.grid-card:active {
+    transform: scale(0.98);
+}
+
+.card-icon {
+    font-size: 4.5rem;
+    background-color: #F8F9FA;
+    padding: 20px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 120px;
+    height: 120px;
+}
+
+.card-text h3 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.card-text p {
+    font-size: 1.2rem;
+    color: #6C757D;
+    line-height: 1.5;
+}
+
+/* Color Coding for Distinct UI Context Elements[cite: 1] */
+.card-blue { border-left: 12px solid #002B49; }     /* Main brand identity blue */
+.card-blue h3 { color: #002B49; }
+
+.card-green { border-left: 12px solid #2B7A78; }    /* Distinct context color for processing information */
+.card-green h3 { color: #2B7A78; }
+
+.card-teal { border-left: 12px solid #3AAFA9; }     /* Subtle accent for tourism */
+.card-teal h3 { color: #3AAFA9; }
+
+.card-gray { border-left: 12px solid #6C757D; }     /* Neutral gray utility escape button */
+.card-gray h3 { color: #6C757D; }
