@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tagaytay City Hall Wayfinding</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui,sans-serif;user-select:none}
+:root{--navy:#002B49;--gold:#FFC72C;--red:#E53E3E;--dark-bg:#0F172A;--light-bg:#1a2744;--accent-blue:#4a90d9}
+body,html{width:100%;height:100%;overflow:hidden;background:var(--dark-bg)}
+.app{display:flex;flex-direction:column;width:100%;height:100vh}
+.topbar{height:60px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:2px solid #e2e8f0;flex-shrink:0;z-index:100}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .seal{width:40px;height:40px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;text-align:center;line-height:1.2;overflow:hidden}
+.brand .seal img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.brand h2{font-size:1rem;font-weight:800;color:var(--navy)}
+.clock{font-size:.9rem;font-weight:700;color:#627d98}
+.workspace{display:flex;flex:1;overflow:hidden}
+.sidebar{width:300px;background:#fff;border-right:2px solid #e2e8f0;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sidebar-section{padding:16px}
+.back-btn{width:100%;background:#f1f3f5;border:2px solid #ced4da;color:#212529;padding:14px;font-size:.95rem;font-weight:700;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s}
+.back-btn:active{background:#e2e6ea;transform:scale(.98)}
+.divider{border:none;border-top:1px solid #e5e5e5;margin:0}
+.dest-card{padding:16px;background:#f8fafc}
+.dest-label{font-size:.7rem;font-weight:700;color:#94a3b8;letter-spacing:1.5px;text-transform:uppercase}
+.dest-title{font-size:1.4rem;font-weight:800;color:var(--navy);margin-top:4px;min-height:36px}
+.dest-badge{display:inline-block;background:#e6f0fa;color:#004b87;padding:5px 12px;font-weight:700;border-radius:6px;margin-top:8px;font-size:.85rem}
+.search-wrap{padding:16px;display:flex;gap:8px}
+.search-input{flex:1;padding:12px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:.9rem;font-weight:600;outline:none;cursor:pointer;background:#fff;color:var(--navy);transition:border-color .15s}
+.search-input:focus{border-color:var(--navy)}
+.search-btn{padding:12px 16px;background:var(--navy);color:#fff;border:none;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+.search-btn:active{opacity:.85;transform:scale(.97)}
+.results-list{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto}
+.result-item{padding:12px;background:#f8fafc;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;transition:all .15s}
+.result-item:hover,.result-item.active{border-color:var(--navy);background:#e6f0fa}
+.result-item .r-name{font-size:.9rem;font-weight:700;color:var(--navy)}
+.result-item .r-floor{font-size:.75rem;color:#64748b;margin-top:2px}
+.meta-box{padding:16px;border-top:1px solid #e5e5e5}
+.meta-box p{font-size:.85rem;color:#495057;line-height:1.7}
+.req-box{margin:16px;background:#fff9db;border-left:5px solid #f59f00;padding:14px;border-radius:8px}
+.req-box h3{color:#f59f00;font-size:.9rem;margin-bottom:8px}
+.req-box ul{padding-left:16px;font-size:.82rem;color:#495057;line-height:1.7}
+
+.map-area{flex:1;position:relative;background:var(--light-bg);overflow:hidden;display:flex;flex-direction:column}
+.map-controls{position:absolute;top:16px;left:16px;z-index:50;display:flex;flex-direction:column;gap:8px}
+.ctrl-btn{background:#fff;border:2px solid var(--navy);color:var(--navy);padding:10px 16px;font-size:.85rem;font-weight:800;border-radius:9px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);white-space:nowrap;transition:all .15s}
+.ctrl-btn:active{transform:scale(.96)}
+.persp-btn{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+
+.floor-tabs{position:absolute;top:16px;right:16px;z-index:50;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.95);padding:10px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.floor-tab{padding:8px 16px;font-size:.82rem;font-weight:700;border:1.5px solid #ced4da;background:#fff;border-radius:7px;cursor:pointer;color:#374151;transition:all .15s}
+.floor-tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.floor-tab:active{transform:scale(.97)}
+
+.hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:8px 16px;border-radius:20px;font-size:.78rem;font-weight:600;pointer-events:none;z-index:50;transition:opacity 1s}
+
+.map-surface-wrap{width:100%;height:100%;overflow:hidden;cursor:grab;position:relative;flex:1;display:flex;align-items:center;justify-content:center}
+.map-surface-wrap.dragging{cursor:grabbing}
+
+.iso-stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;perspective:1200px}
+.iso-svg-container{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+
+.svg-overlay{position:absolute;top:0;left:0;pointer-events:none;z-index:45;overflow:visible}
+#routeTrail{fill:none;stroke:var(--red);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+#routeGlow{fill:none;stroke:rgba(229,62,62,.2);stroke-width:22;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+#guideDot{fill:#fff;stroke:var(--red);stroke-width:4;r:12;opacity:0}
+#guidePulse{fill:none;stroke:rgba(229,62,62,.5);stroke-width:2.5;r:12;opacity:0}
+#arrivalBurst{fill:none;stroke:var(--gold);stroke-width:4;opacity:0;r:0}
+
+.tooltip{position:absolute;background:#111d38;color:#fff;padding:8px 12px;border-radius:8px;font-size:11px;font-weight:600;pointer-events:none;border:1px solid #3a4f7a;z-index:100;opacity:0;transition:opacity .15s;white-space:nowrap;display:none}
+.tooltip.show{opacity:1;display:block}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal">
+        <img src="tagaytay-seal.jpg" alt="Tagaytay City Seal" style="object-fit:cover">
+      </div>
+      <h2>Tagaytay City Hall Wayfinding</h2>
+    </div>
+    <div class="clock" id="clk"></div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">🏠 Return to Main Menu</button>
+      </div>
+      <hr class="divider">
+      <div class="search-wrap">
+        <input class="search-input" id="searchBox" placeholder="Search office or service..." oninput="onSearch(this.value)" onfocus="showResults()">
+        <button class="search-btn" onclick="showResults()">🔍 Search</button>
+      </div>
+      <div class="results-list" id="resultsList"></div>
+      <hr class="divider">
+      <div class="dest-card">
+        <div class="dest-label">Destination / Parorooan</div>
+        <div class="dest-title" id="destTitle">Select an office above</div>
+        <div class="dest-badge" id="destBadge" style="display:none"></div>
+      </div>
+      <div class="meta-box" id="metaBox" style="display:none">
+        <p>🕒 <strong>Hours:</strong> 8:00 AM – 5:00 PM (Mon–Fri)</p>
+        <p id="headLine"></p>
+      </div>
+      <div class="req-box" id="reqBox" style="display:none">
+        <h3>📋 Requirements:</h3>
+        <ul id="reqList"></ul>
+      </div>
+    </aside>
+
+    <main class="map-area" id="mapArea">
+      <div class="map-controls">
+        <button class="ctrl-btn persp-btn" id="perspBtn" onclick="togglePersp()">View: Isometric</button>
+        <button class="ctrl-btn" onclick="resetView()">🔄 Reset View</button>
+      </div>
+      <div class="floor-tabs" id="floorTabs"></div>
+      <div class="hint" id="hint">Pinch or scroll to zoom · Drag to pan</div>
+      
+      <div class="map-surface-wrap" id="mapWrap">
+        <div class="iso-svg-container" id="isoContainer">
+          <svg class="svg-overlay" id="svgOverlay" xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <filter id="gf">
+                <feGaussianBlur stdDeviation="3" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <g id="floorGroup" transform="translate(500,350)">
+              <g id="roomsLayer"></g>
+              <path id="routeGlow" d=""/>
+              <path id="routeTrail" d="" filter="url(#gf)"/>
+              <circle id="guidePulse" cx="0" cy="0"/>
+              <circle id="guideDot" cx="0" cy="0"/>
+              <circle id="arrivalBurst" cx="0" cy="0"/>
+            </g>
+          </svg>
+          <div class="tooltip" id="tip"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* ── Office / Floor Data ─────────────────────────────────────────────── */
+const FLOORS = {
+  1:[
+    {id:'lobby',    name:'Main Lobby / Reception',    col:2, row:1, w:2, h:2, floor:1, head:'Front Desk Officer',                 reqs:['Valid ID']},
+    {id:'security', name:'Security Office',           col:0, row:1, w:2, h:1, floor:1, head:'Chief Security Officer',             reqs:['None required']},
+    {id:'hall1',    name:'Ground Floor Corridor',     col:4, row:1, w:3, h:1, floor:1, hall:true},
+    {id:'records',  name:'Civil Registry / Records',  col:7, row:0, w:2, h:2, floor:1, head:'Civil Registrar',                    reqs:['Valid ID','Birth/Marriage Certificate']},
+    {id:'cashier',  name:'City Cashier',              col:0, row:3, w:2, h:2, floor:1, head:'City Treasurer',                     reqs:['Official Receipt / Payment Slip']},
+    {id:'health',   name:'City Health Office',        col:2, row:3, w:2, h:2, floor:1, head:'City Health Officer',                reqs:['Medical Records','Referral Slip']},
+    {id:'info',     name:'Information & Tourism',     col:4, row:3, w:3, h:2, floor:1, head:'Tourism Officer',                    reqs:['None required']},
+    {id:'socsvc',   name:'Social Services (CSWD)',    col:7, row:3, w:2, h:2, floor:1, head:'CSWD Head',                          reqs:['Valid ID','Barangay Clearance']},
+  ],
+  2:[
+    {id:'mayor',    name:'Office of the Mayor',       col:6, row:0, w:3, h:2, floor:2, head:"Hon. City Mayor",                    reqs:["Valid Gov't ID","Request Letter","Barangay Clearance (if applicable)"]},
+    {id:'vmayorofc',name:'Office of the Vice Mayor',  col:3, row:0, w:3, h:2, floor:2, head:'Hon. Vice Mayor',                    reqs:['Valid ID','Intent Letter']},
+    {id:'hall2',    name:'2nd Floor Main Hallway',    col:0, row:0, w:3, h:4, floor:2, hall:true},
+    {id:'accounting',name:'Accounting Department',   col:0, row:0, w:2, h:2, floor:2, head:'City Accountant',                    reqs:['Valid ID','Transaction Documents']},
+    {id:'budget',   name:'Budget Office',             col:0, row:3, w:2, h:2, floor:2, head:'City Budget Officer',                reqs:['Valid ID','Budget Request Form']},
+    {id:'assessor', name:"City Assessor's Office",   col:3, row:3, w:3, h:2, floor:2, head:'City Assessor',                      reqs:['Valid ID','Property Documents','Tax Dec. Copy']},
+    {id:'bplo',     name:'BPLO / Business Permits',  col:6, row:3, w:2, h:2, floor:2, head:'BPLO Head',                          reqs:['Valid ID','Business Docs','Barangay Clearance']},
+    {id:'legal',    name:'City Legal Office',         col:8, row:3, w:1, h:2, floor:2, head:'City Legal Officer',                 reqs:['Valid ID','Case Documents']},
+  ],
+  3:[
+    {id:'council',  name:'Sangguniang Panlungsod',   col:0, row:0, w:4, h:2, floor:3, head:'City Council',                       reqs:['Valid ID','Official Agenda']},
+    {id:'hr',       name:'Human Resources Office',   col:6, row:0, w:3, h:2, floor:3, head:'HRMO Officer',                       reqs:['Valid ID','Employment Documents']},
+    {id:'hall3',    name:'3rd Floor Hallway',         col:5, row:0, w:1, h:5, floor:3, hall:true},
+    {id:'engineer', name:'City Engineering Office',  col:0, row:3, w:3, h:2, floor:3, head:'City Engineer',                      reqs:['Valid ID','Building Permits','Site Plans']},
+    {id:'planning', name:"City Planning & Dev't",    col:3, row:3, w:2, h:2, floor:3, head:'Planning Officer',                   reqs:['Valid ID','Land Use Documents']},
+    {id:'ict',      name:'ICT Department',            col:6, row:3, w:3, h:2, floor:3, head:'ICT Head',                           reqs:['Valid ID','IT Request Form']},
+  ],
+  4:[
+    {id:'treasurer',name:"City Treasurer's Office",  col:0, row:0, w:3, h:2, floor:4, head:'City Treasurer',                     reqs:['Valid ID','Official Receipt','Tax Clearance']},
+    {id:'bac',      name:'BAC / Procurement',         col:4, row:0, w:3, h:2, floor:4, head:'BAC Chair',                          reqs:['Valid ID','Procurement Docs']},
+    {id:'hall4',    name:'4th Floor Hallway',         col:7, row:0, w:2, h:5, floor:4, hall:true},
+    {id:'comelec',  name:'COMELEC Satellite Office', col:0, row:3, w:3, h:2, floor:4, head:'COMELEC Officer',                    reqs:["Valid ID","Voter's Cert Docs"]},
+    {id:'deped',    name:'DepEd District Office',    col:3, row:3, w:2, h:2, floor:4, head:'Schools District Supervisor',        reqs:['Valid ID','School Records']},
+    {id:'environ',  name:'Environment Office (CENRO)',col:5, row:3, w:2, h:2, floor:4, head:'CENRO Head',                         reqs:['Valid ID','Environmental Docs']},
+  ],
+  5:[
+    {id:'disaster', name:'Disaster Risk Reduction (DRRMO)', col:0, row:0, w:3, h:2, floor:5, head:'DRRMO Head',                   reqs:['Valid ID','Incident Report (if applicable)']},
+    {id:'fire',     name:'Bureau of Fire Protection',col:4, row:0, w:3, h:2, floor:5, head:'Fire Marshal',                       reqs:['Valid ID','Occupancy Permit','Fire Safety Eval']},
+    {id:'hall5',    name:'5th Floor Hallway',         col:7, row:0, w:2, h:5, floor:5, hall:true},
+    {id:'pnp',      name:'PNP Liaison Office',        col:0, row:3, w:3, h:2, floor:5, head:'PNP Liaison Officer',               reqs:['Valid ID','Police Clearance Docs']},
+    {id:'mpdc',     name:"Municipal Dev't Planning", col:3, row:3, w:4, h:2, floor:5, head:'MPDC Officer',                       reqs:['Valid ID','Development Plans']},
+  ],
+  6:[
+    {id:'coav',     name:'COA / Audit Department',   col:0, row:0, w:3, h:2, floor:6, head:'City Auditor',                       reqs:['Valid ID','Financial Reports','Transaction Vouchers']},
+    {id:'gso',      name:'General Services Office',  col:4, row:0, w:3, h:2, floor:6, head:'GSO Head',                           reqs:['Valid ID','GSO Request Form']},
+    {id:'hall6',    name:'6th Floor Corridor',        col:7, row:0, w:2, h:5, floor:6, hall:true},
+    {id:'archive',  name:'City Archives & Records',  col:0, row:3, w:3, h:2, floor:6, head:'Records Officer',                    reqs:['Valid ID','Request for Records Form']},
+    {id:'coop',     name:'Cooperative Development Office', col:3, row:3, w:4, h:2, floor:6, head:'CDA Officer',                   reqs:['Valid ID','Coop Registration Docs']},
+  ],
+  7:[
+    {id:'exec',     name:'Executive Conference Room',col:0, row:0, w:3, h:2, floor:7, head:'Office of the Mayor',                reqs:['Invitation Letter','Valid ID']},
+    {id:'hall7',    name:'7th Floor Lobby',           col:3, row:0, w:4, h:5, floor:7, hall:true},
+    {id:'vip',      name:'VIP Reception Area',        col:7, row:0, w:2, h:2, floor:7, head:'Protocol Officer',                  reqs:['Official Invite','Valid ID']},
+    {id:'storage',  name:'Document Storage / Vault', col:0, row:3, w:3, h:2, floor:7, head:'Records Management Officer',        reqs:['Authorization Letter','Valid ID']},
+    {id:'comm',     name:'Communications Office',    col:7, row:3, w:2, h:2, floor:7, head:'Communications Head',               reqs:['Valid ID','Media/Press ID']},
+  ]
+};
+
+let allRooms = [];
+for (const [f, rooms] of Object.entries(FLOORS)) {
+  rooms.forEach(r => allRooms.push({...r, floor: parseInt(f)}));
+}
+
+/* ── Isometric Projection Constants ───────────────────────────────────── */
+const CELL = 48;
+const EXTRUDE = 16;
+const ISO_X = 0.866;
+const ISO_Y = 0.5;
+
+/* ── State ────────────────────────────────────────────────────────────── */
+let curFloor = 2, scale = 1, tx = 0, ty = 0;
+let dragging = false, dsx, dsy, dpx, dpy;
+let animId = null, loopTid = null;
+let pinchStart = null;
+let selectedRoom = null;
+
+/* ── Animation constants ─────────────────────────────────────────────── */
+const DRAW_DUR  = 3200;
+const DOT_DUR   = 4800;
+const LOOP_PAUSE = 1800;
+const PULSE_DUR  = 900;
+
+/* ── SVG elements ────────────────────────────────────────────────────── */
+const svgOverlay = document.getElementById('svgOverlay');
+const floorGroup = document.getElementById('floorGroup');
+const roomsLayer = document.getElementById('roomsLayer');
+const trail = document.getElementById('routeTrail');
+const glow = document.getElementById('routeGlow');
+const dot = document.getElementById('guideDot');
+const pulse = document.getElementById('guidePulse');
+const burst = document.getElementById('arrivalBurst');
+const wrap = document.getElementById('mapWrap');
+const tip = document.getElementById('tip');
+const isoContainer = document.getElementById('isoContainer');
+
+function ease(t) {
+  return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+}
+
+/* ── Isometric Projection ─────────────────────────────────────────────── */
+function isoProject(gx, gy) {
+  return {
+    x: (gx - gy) * CELL * ISO_X,
+    y: (gx + gy) * CELL * ISO_Y
+  };
+}
+
+function facePoints(gx, gy, gw, gh) {
+  const tl = isoProject(gx,      gy);
+  const tr = isoProject(gx + gw, gy);
+  const br = isoProject(gx + gw, gy + gh);
+  const bl = isoProject(gx,      gy + gh);
+  return {tl, tr, br, bl};
+}
+
+function makePoly(pts) {
+  return pts.map(p => `${p.x},${p.y}`).join(' ');
+}
+
+function darken(hex, amt) {
+  let r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  r=Math.max(0,r-amt); g=Math.max(0,g-amt); b=Math.max(0,b-amt);
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+function roomColor(room, sel) {
+  if (sel) return '#FFC72C';
+  if (room.hall) return '#c8d4e0';
+  return '#4a90d9';
+}
+
+/* ── Floor Rendering ─────────────────────────────────────────────────── */
+function buildFloor(f) {
+  clearAnim();
+  document.querySelectorAll('.floor-tab').forEach(b => b.classList.toggle('active', parseInt(b.dataset.f) === f));
+  
+  roomsLayer.innerHTML = '';
+  const rooms = FLOORS[f] || [];
+  const sorted = [...rooms].sort((a,b)=>(a.col+a.row)-(b.col+b.row));
+
+  // Draw floor base
+  const floorTL = isoProject(0, 0);
+  const floorTR = isoProject(9, 0);
+  const floorBR = isoProject(9, 5);
+  const floorBL = isoProject(0, 5);
+  const floorPoly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  floorPoly.setAttribute('points', makePoly([floorTL,floorTR,floorBR,floorBL]));
+  floorPoly.setAttribute('fill','#1e2f52');
+  floorPoly.setAttribute('stroke','#2a3f6a');
+  floorPoly.setAttribute('stroke-width','1');
+  roomsLayer.appendChild(floorPoly);
+
+  // Draw rooms
+  sorted.forEach(room => {
+    const sel = selectedRoom === room.id;
+    const col = roomColor(room, sel);
+    const topDark = darken(col, 20);
+    const leftDark = darken(col, 45);
+    const rightDark = darken(col, 30);
+
+    const {tl,tr,br,bl} = facePoints(room.col, room.row, room.w, room.h);
+    const E = EXTRUDE;
+
+    const topPoly = [tl,tr,br,bl];
+    const leftPoly = [
+      {x:bl.x, y:bl.y},
+      {x:bl.x, y:bl.y+E},
+      {x:br.x, y:br.y+E},
+      {x:br.x, y:br.y}
+    ];
+    const rightPoly = [
+      {x:tr.x, y:tr.y},
+      {x:tr.x, y:tr.y+E},
+      {x:br.x, y:br.y+E},
+      {x:br.x, y:br.y}
+    ];
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.style.cursor = room.hall ? 'default' : 'pointer';
+
+    // Draw 3D faces
+    [
+      [leftPoly,  leftDark],
+      [rightPoly, rightDark],
+      [topPoly,   col],
+    ].forEach(([pts, fill]) => {
+      const p = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      p.setAttribute('points', makePoly(pts));
+      p.setAttribute('fill', fill);
+      p.setAttribute('stroke', '#1a2744');
+      p.setAttribute('stroke-width','1.5');
+      g.appendChild(p);
+    });
+
+    // Selection glow
+    if (sel) {
+      const glow = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      glow.setAttribute('points', makePoly(topPoly));
+      glow.setAttribute('fill','none');
+      glow.setAttribute('stroke','#ffffff');
+      glow.setAttribute('stroke-width','2.5');
+      glow.setAttribute('opacity','0.6');
+      g.appendChild(glow);
+    }
+
+    // Label
+    const cx = (tl.x+tr.x+br.x+bl.x)/4;
+    const cy = (tl.y+tr.y+br.y+bl.y)/4 - 2;
+    const label = document.createElementNS('http://www.w3.org/2000/svg','text');
+    label.setAttribute('x', cx);
+    label.setAttribute('y', cy);
+    label.setAttribute('text-anchor','middle');
+    label.setAttribute('dominant-baseline','middle');
+    label.setAttribute('font-size', room.hall ? '9' : '10');
+    label.setAttribute('font-weight','700');
+    label.setAttribute('fill', sel ? '#111' : (room.hall ? '#556' : '#e8f2ff'));
+    label.setAttribute('pointer-events','none');
+    label.textContent = room.name.substring(0, 18);
+    g.appendChild(label);
+
+    // Interactions
+    if (!room.hall) {
+      g.addEventListener('mouseenter', (e) => {
+        const rect = isoContainer.getBoundingClientRect();
+        tip.textContent = room.name + ' — Floor ' + f;
+        tip.style.left = (e.clientX - rect.left + 12) + 'px';
+        tip.style.top  = (e.clientY - rect.top  - 28) + 'px';
+        tip.classList.add('show');
+      });
+      g.addEventListener('mouseleave', () => tip.classList.remove('show'));
+      g.addEventListener('click', () => selectOffice(room));
+    }
+
+    roomsLayer.appendChild(g);
+  });
+
+  // Kiosk location marker (Floor 1)
+  if (f === 1) {
+    const kp = isoProject(4.5, 2.5);
+    const pin = document.createElementNS('http://www.w3.org/2000/svg','g');
+    
+    const circ = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circ.setAttribute('cx', kp.x);
+    circ.setAttribute('cy', kp.y - EXTRUDE - 4);
+    circ.setAttribute('r','10');
+    circ.setAttribute('fill','#e05252');
+    circ.setAttribute('stroke','#fff');
+    circ.setAttribute('stroke-width','2');
+    
+    const dot_inner = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot_inner.setAttribute('cx', kp.x);
+    dot_inner.setAttribute('cy', kp.y - EXTRUDE - 4);
+    dot_inner.setAttribute('r','3');
+    dot_inner.setAttribute('fill','#fff');
+    
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+    lbl.setAttribute('x', kp.x + 14);
+    lbl.setAttribute('y', kp.y - EXTRUDE - 1);
+    lbl.setAttribute('font-size','9');
+    lbl.setAttribute('font-weight','700');
+    lbl.setAttribute('fill','#e05252');
+    lbl.textContent = 'YOU ARE HERE';
+    
+    pin.appendChild(circ);
+    pin.appendChild(dot_inner);
+    pin.appendChild(lbl);
+    roomsLayer.appendChild(pin);
+  }
+}
+
+/* ── Animation Functions ─────────────────────────────────────────────── */
+function clearAnim() {
+  cancelAnimationFrame(animId);
+  clearTimeout(loopTid);
+  [trail, glow].forEach(e => {
+    e.setAttribute('d', '');
+    e.style.opacity = '0';
+    e.style.strokeDasharray = '';
+    e.style.strokeDashoffset = '';
+  });
+  [dot, pulse, burst].forEach(e => e.style.opacity = '0');
+  burst.setAttribute('r', '0');
+}
+
+function drawTrail(d, cb) {
+  trail.setAttribute('d', d);
+  glow.setAttribute('d', d);
+  const len = trail.getTotalLength();
+  trail.style.strokeDasharray  = len;
+  trail.style.strokeDashoffset = len;
+  glow.style.strokeDasharray   = len;
+  glow.style.strokeDashoffset  = len;
+  trail.style.opacity = '1';
+  glow.style.opacity  = '1';
+  trail.getBoundingClientRect();
+  const st = performance.now();
+  function step(now) {
+    const t = Math.min((now - st) / DRAW_DUR, 1);
+    const off = len * (1 - ease(t));
+    trail.style.strokeDashoffset = off;
+    glow.style.strokeDashoffset  = off;
+    if (t < 1) {
+      animId = requestAnimationFrame(step);
+    } else {
+      trail.style.strokeDashoffset = 0;
+      glow.style.strokeDashoffset  = 0;
+      cb && cb(len);
+    }
+  }
+  animId = requestAnimationFrame(step);
+}
+
+function animDot(len, cb) {
+  dot.style.opacity   = '1';
+  pulse.style.opacity = '1';
+  const st = performance.now(), pst = performance.now();
+  function step(now) {
+    const t  = Math.min((now - st) / DOT_DUR, 1);
+    const pt = trail.getPointAtLength(ease(t) * len);
+    dot.setAttribute('cx', pt.x);
+    dot.setAttribute('cy', pt.y);
+    pulse.setAttribute('cx', pt.x);
+    pulse.setAttribute('cy', pt.y);
+    const pn = ((now - pst) % PULSE_DUR) / PULSE_DUR;
+    pulse.setAttribute('r', 12 + pn * 26);
+    pulse.style.opacity     = 0.65 * (1 - pn);
+    pulse.style.strokeWidth = 2.5 - pn * 2;
+    if (t < 1) {
+      animId = requestAnimationFrame(step);
+    } else {
+      cb && cb(pt);
+    }
+  }
+  animId = requestAnimationFrame(step);
+}
+
+function playBurst(pt, cb) {
+  dot.style.opacity   = '0';
+  pulse.style.opacity = '0';
+  burst.setAttribute('cx', pt.x);
+  burst.setAttribute('cy', pt.y);
+  burst.setAttribute('r', '0');
+  burst.style.opacity = '1';
+  const st = performance.now();
+  function step(now) {
+    const t = Math.min((now - st) / 700, 1);
+    const et = ease(t);
+    burst.setAttribute('r', et * 60);
+    burst.style.opacity     = (1 - et) * 0.85;
+    burst.style.strokeWidth = 4 - et * 2.5;
+    if (t < 1) {
+      animId = requestAnimationFrame(step);
+    } else {
+      burst.style.opacity = '0';
+      cb && cb();
+    }
+  }
+  animId = requestAnimationFrame(step);
+}
+
+function loopDot(len) {
+  animDot(len, pt => playBurst(pt, () => {
+    loopTid = setTimeout(() => loopDot(len), LOOP_PAUSE);
+  }));
+}
+
+function runAnim(d) {
+  clearAnim();
+  drawTrail(d, len => {
+    animDot(len, pt => {
+      playBurst(pt, () => {
+        loopTid = setTimeout(() => loopDot(len), LOOP_PAUSE);
+      });
+    });
+  });
+}
+
+/* ── Office Selection ────────────────────────────────────────────────── */
+function selectOffice(r) {
+  curFloor = r.floor;
+  selectedRoom = r.id;
+  buildFloor(r.floor);
+  buildFloorTabs();
+
+  document.getElementById('destTitle').innerText = r.name;
+  const badge = document.getElementById('destBadge');
+  const suffix = ['st','nd','rd','th','th','th','th'][r.floor - 1];
+  badge.innerText = `${r.floor}${suffix} Floor`;
+  badge.style.display = 'inline-block';
+
+  document.getElementById('metaBox').style.display = 'block';
+  document.getElementById('headLine').innerHTML = `👤 <strong>Head:</strong> ${r.head}`;
+
+  const reqBox = document.getElementById('reqBox');
+  reqBox.style.display = 'block';
+  document.getElementById('reqList').innerHTML = r.reqs.map(q => `<li>${q}</li>`).join('');
+
+  const {tl, tr, br, bl} = facePoints(r.col, r.row, r.w, r.h);
+  const cx = (tl.x + tr.x + br.x + bl.x) / 4;
+  const cy = (tl.y + tr.y + br.y + bl.y) / 4;
+  
+  const youX = r.floor === 1 ? isoProject(4.5, 2.5).x : isoProject(4.5, 2.5).x;
+  const youY = r.floor === 1 ? isoProject(4.5, 2.5).y : isoProject(4.5, 2.5).y;
+  
+  const midX = (youX + cx) / 2;
+  const midY = Math.min(youY, cy) - 80;
+  
+  const pathD = `M ${youX} ${youY} Q ${midX} ${midY} ${cx} ${cy}`;
+  
+  scale = 1.2;
+  floorGroup.style.transition = 'all .45s cubic-bezier(.25,1,.5,1)';
+  floorGroup.setAttribute('transform', `translate(${-cx},${-cy}) scale(${scale})`);
+  
+  setTimeout(() => runAnim(pathD), 550);
+}
+
+/* ── Search ──────────────────────────────────────────────────────────── */
+function onSearch(q) {
+  const list = document.getElementById('resultsList');
+  if (!q.trim()) { list.innerHTML = ''; return; }
+  const matches = allRooms
+    .filter(r => !r.hall && r.name.toLowerCase().includes(q.toLowerCase()))
+    .slice(0, 6);
+  list.innerHTML = matches.map(r => `
+    <div class="result-item" onclick="selectFromSearch('${r.id}')">
+      <div class="r-name">${r.name}</div>
+      <div class="r-floor">Floor ${r.floor}</div>
+    </div>`).join('');
+}
+
+function showResults() {
+  onSearch(document.getElementById('searchBox').value);
+}
+
+function selectFromSearch(id) {
+  const r = allRooms.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('searchBox').value = r.name;
+  document.getElementById('resultsList').innerHTML = '';
+  selectOffice(r);
+}
+
+/* ── Floor Tabs ──────────────────────────────────────────────────────── */
+function buildFloorTabs() {
+  const tabs = document.getElementById('floorTabs');
+  tabs.innerHTML = '';
+  for (let f = 7; f >= 1; f--) {
+    const b = document.createElement('button');
+    b.className   = 'floor-tab' + (f === curFloor ? ' active' : '');
+    b.dataset.f   = f;
+    b.innerText   = f + 'F';
+    b.onclick     = () => { curFloor = f; selectedRoom = null; buildFloor(f); buildFloorTabs(); resetView(); };
+    tabs.appendChild(b);
+  }
+}
+
+/* ── View Controls ───────────────────────────────────────────────────── */
+function resetView() {
+  scale = 1;
+  floorGroup.style.transition = 'all .45s cubic-bezier(.25,1,.5,1)';
+  floorGroup.setAttribute('transform', 'translate(0,0) scale(1)');
+  clearAnim();
+}
+
+function togglePersp() {
+  document.getElementById('perspBtn').innerText = 'View: Isometric';
+}
+
+/* ── Mouse wheel zoom ────────────────────────────────────────────────── */
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY > 0 ? 0.9 : 1.1;
+  scale = Math.min(2.5, Math.max(0.25, scale * factor));
+  floorGroup.style.transition = 'none';
+  floorGroup.setAttribute('transform', `translate(0,0) scale(${scale})`);
+}, { passive: false });
+
+/* ── Pinch zoom ──────────────────────────────────────────────────────── */
+wrap.addEventListener('touchstart', e => {
+  if (e.touches.length === 2) {
+    pinchStart = {
+      dist: Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      ),
+      scale
+    };
+  }
+}, { passive: true });
+
+wrap.addEventListener('touchmove', e => {
+  if (e.touches.length === 2 && pinchStart) {
+    e.preventDefault();
+    const d = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    scale = Math.min(2.5, Math.max(0.25, pinchStart.scale * (d / pinchStart.dist)));
+    floorGroup.style.transition = 'none';
+    floorGroup.setAttribute('transform', `translate(0,0) scale(${scale})`);
+  }
+}, { passive: false });
+
+wrap.addEventListener('touchend', () => {
+  pinchStart = null;
+});
+
+/* ── Clock ───────────────────────────────────────────────────────────── */
+function tick() {
+  document.getElementById('clk').innerText = new Date().toLocaleString('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: true
+  });
+}
+tick();
+setInterval(tick, 1000);
+
+/* ── Hint fade ───────────────────────────────────────────────────────── */
+setTimeout(() => {
+  document.getElementById('hint').style.opacity = '0';
+}, 4000);
+
+/* ── Init ────────────────────────────────────────────────────────────── */
+buildFloorTabs();
+buildFloor(curFloor);
+</script>
+</body>
+</html>
